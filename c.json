@@ -1,0 +1,1630 @@
+{
+  "dns": {
+    "servers": [
+      {
+        "tag": "google",
+        "type": "https",
+        "server": "8.8.8.8",
+        "detour": "proxy"
+      },
+      {
+        "tag": "ali",
+        "type": "https",
+        "server": "223.5.5.5"
+      },
+      {
+        "tag": "fakeip",
+        "type": "fakeip",
+        "inet4_range": "198.18.0.0/15",
+        "inet6_range": "fc00::/18"
+      }
+    ],
+    "rules": [
+      {
+        "clash_mode": "Direct",
+        "action": "route",
+        "server": "ali"
+      },
+      {
+        "clash_mode": "Global",
+        "action": "route",
+        "server": "fakeip"
+      },
+      {
+        "query_type": "HTTPS",
+        "action": "reject"
+      },
+      {
+        "query_type": [
+          "A",
+          "AAAA"
+        ],
+        "action": "route",
+        "server": "fakeip",
+        "rewrite_ttl": 1
+      },
+      {
+        "rule_set": "cn_domain",
+        "action": "route",
+        "server": "ali"
+      }
+    ],
+    "final": "google",
+    "independent_cache": true
+  },
+  "route": {
+    "default_domain_resolver": {
+      "server": "ali"
+    },
+    "rules": [
+      {
+        "action": "sniff",
+        "sniffer": [
+          "http",
+          "tls",
+          "quic",
+          "dns"
+        ],
+        "timeout": "500ms"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "port": 53
+          },
+          {
+            "protocol": "dns"
+          }
+        ],
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "clash_mode": "Global",
+        "action": "route",
+        "outbound": "GLOBAL"
+      },
+      {
+        "clash_mode": "Direct",
+        "action": "route",
+        "outbound": "direct"
+      },
+      {
+        "rule_set": "bilibili_domain",
+        "action": "route",
+        "outbound": "bilibili"
+      },
+      {
+        "rule_set": [
+          "netflix_ip",
+          "netflix_domain"
+        ],
+        "action": "route",
+        "outbound": "netflix"
+      },
+      {
+        "rule_set": "geosite-category-ads-all",
+        "action": "reject"
+      },
+      {
+        "rule_set": "bahamut_domain",
+        "action": "route",
+        "outbound": "bahamut"
+      },
+      {
+        "rule_set": "youtube_domain",
+        "action": "route",
+        "outbound": "youtube"
+      },
+      {
+        "rule_set": "openai_domain",
+        "action": "route",
+        "outbound": "openai"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "rule_set": "proxy_domain"
+          },
+          {
+            "invert": true,
+            "rule_set": [
+              "cn_domain",
+              "apple_domain",
+              "google_domain",
+              "telegram_domain",
+              "netflix_domain"
+            ]
+          }
+        ],
+        "action": "route",
+        "outbound": "proxy"
+      },
+      {
+        "action": "resolve"
+      },
+      {
+        "rule_set": [
+          "telegram_ip",
+          "telegram_domain"
+        ],
+        "action": "route",
+        "outbound": "telegram"
+      },
+      {
+        "rule_set": [
+          "google_ip",
+          "google_domain"
+        ],
+        "action": "route",
+        "outbound": "google"
+      },
+      {
+        "rule_set": [
+          "apple_ip",
+          "apple_domain"
+        ],
+        "action": "route",
+        "outbound": "apple"
+      },
+      {
+        "rule_set": [
+          "cn_ip",
+          "cn_domain"
+        ],
+        "action": "route",
+        "outbound": "cn"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "geosite-category-ads-all",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo/geosite/category-ads-all.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "apple_ip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geoip/apple.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "apple_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/apple.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "bahamut_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/bahamut.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "bilibili_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/bilibili.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "cn_ip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo/geoip/cn.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "cn_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/cn.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "google_ip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geoip/google.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "google_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/google.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "netflix_ip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geoip/netflix.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "netflix_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/netflix.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "openai_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo/geosite/openai.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "proxy_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo/geosite/geolocation-!cn.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "telegram_ip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geoip/telegram.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "telegram_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/telegram.srs",
+        "download_detour": "direct"
+      },
+      {
+        "tag": "youtube_domain",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/refs/heads/sing/geo-lite/geosite/youtube.srs",
+        "download_detour": "direct"
+      }
+    ],
+    "final": "final",
+    "auto_detect_interface": true
+  },
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "type": "selector",
+      "outbounds": [
+        "hysteria2-all",
+        "hysteria2-all-udp2raw",
+        "hysteria2-all-phantun",
+        "tuic-all",
+        "tuic-all-udp2raw",
+        "tuic-all-phantun",
+        "wg-all-phantun",
+        "wg-all-original",
+        "trojan-all",
+        "shadowtls-all",
+        "vless-all",
+        "direct",
+        "o0-hysteria2",
+        "o0-hysteria2-udp2raw",
+        "o0-hysteria2-phantun",
+        "o0-tuic",
+        "o0-tuic-udp2raw",
+        "o0-tuic-phantun",
+        "o0-wg-original",
+        "o0-trojan",
+        "o1-hysteria2",
+        "o1-hysteria2-udp2raw",
+        "o1-hysteria2-phantun",
+        "o1-tuic",
+        "o1-tuic-udp2raw",
+        "o1-tuic-phantun",
+        "o1-wg-original",
+        "o1-trojan",
+        "o2-hysteria2",
+        "o2-hysteria2-udp2raw",
+        "o2-hysteria2-phantun",
+        "o2-tuic",
+        "o2-tuic-udp2raw",
+        "o2-tuic-phantun",
+        "o2-wg-original",
+        "o2-trojan",
+        "o3-hysteria2",
+        "o3-hysteria2-udp2raw",
+        "o3-hysteria2-phantun",
+        "o3-tuic",
+        "o3-tuic-udp2raw",
+        "o3-tuic-phantun",
+        "o3-wg-original",
+        "o3-trojan",
+        "o0-shadowtls-m-media-amazon-com",
+        "o0-shadowtls-addons-mozilla-org",
+        "o1-shadowtls-m-media-amazon-com",
+        "o1-shadowtls-addons-mozilla-org",
+        "o2-shadowtls-m-media-amazon-com",
+        "o2-shadowtls-addons-mozilla-org",
+        "o3-shadowtls-m-media-amazon-com",
+        "o3-shadowtls-addons-mozilla-org",
+        "o0-vless-in-a1-awsstatic-com",
+        "o0-vless-in-weather-data-apple-com",
+        "o1-vless-in-a1-awsstatic-com",
+        "o1-vless-in-weather-data-apple-com",
+        "o2-vless-in-a1-awsstatic-com",
+        "o2-vless-in-weather-data-apple-com",
+        "o3-vless-in-a1-awsstatic-com",
+        "o3-vless-in-weather-data-apple-com"
+      ],
+      "default": "hysteria2-all"
+    },
+    {
+      "tag": "hysteria2-all",
+      "type": "selector",
+      "outbounds": [
+        "o0-hysteria2",
+        "o1-hysteria2",
+        "o2-hysteria2",
+        "o3-hysteria2"
+      ]
+    },
+    {
+      "tag": "hysteria2-all-phantun",
+      "type": "selector",
+      "outbounds": [
+        "o0-hysteria2-phantun",
+        "o1-hysteria2-phantun",
+        "o2-hysteria2-phantun",
+        "o3-hysteria2-phantun"
+      ]
+    },
+    {
+      "tag": "hysteria2-all-udp2raw",
+      "type": "selector",
+      "outbounds": [
+        "o0-hysteria2-udp2raw",
+        "o1-hysteria2-udp2raw",
+        "o2-hysteria2-udp2raw",
+        "o3-hysteria2-udp2raw"
+      ]
+    },
+    {
+      "tag": "tuic-all",
+      "type": "selector",
+      "outbounds": [
+        "o0-tuic",
+        "o1-tuic",
+        "o2-tuic",
+        "o3-tuic"
+      ]
+    },
+    {
+      "tag": "tuic-all-udp2raw",
+      "type": "selector",
+      "outbounds": [
+        "o0-tuic-udp2raw",
+        "o1-tuic-udp2raw",
+        "o2-tuic-udp2raw",
+        "o3-tuic-udp2raw"
+      ]
+    },
+    {
+      "tag": "tuic-all-phantun",
+      "type": "selector",
+      "outbounds": [
+        "o0-tuic-phantun",
+        "o1-tuic-phantun",
+        "o2-tuic-phantun",
+        "o3-tuic-phantun"
+      ]
+    },
+    {
+      "tag": "wg-all-original",
+      "type": "selector",
+      "outbounds": [
+        "direct",
+        "o0-wg-original",
+        "o1-wg-original",
+        "o2-wg-original",
+        "o3-wg-original"
+      ]
+    },
+    {
+      "tag": "wg-all-phantun",
+      "type": "selector",
+      "outbounds": [
+        "direct"
+      ]
+    },
+    {
+      "tag": "trojan-all",
+      "type": "selector",
+      "outbounds": [
+        "o0-trojan",
+        "o1-trojan",
+        "o2-trojan",
+        "o3-trojan"
+      ]
+    },
+    {
+      "tag": "shadowtls-all",
+      "type": "selector",
+      "outbounds": [
+        "o0-shadowtls-m-media-amazon-com",
+        "o0-shadowtls-addons-mozilla-org",
+        "o1-shadowtls-m-media-amazon-com",
+        "o1-shadowtls-addons-mozilla-org",
+        "o2-shadowtls-m-media-amazon-com",
+        "o2-shadowtls-addons-mozilla-org",
+        "o3-shadowtls-m-media-amazon-com",
+        "o3-shadowtls-addons-mozilla-org"
+      ]
+    },
+    {
+      "tag": "vless-all",
+      "type": "selector",
+      "outbounds": [
+        "o0-vless-in-a1-awsstatic-com",
+        "o0-vless-in-weather-data-apple-com",
+        "o1-vless-in-a1-awsstatic-com",
+        "o1-vless-in-weather-data-apple-com",
+        "o2-vless-in-a1-awsstatic-com",
+        "o2-vless-in-weather-data-apple-com",
+        "o3-vless-in-a1-awsstatic-com",
+        "o3-vless-in-weather-data-apple-com"
+      ]
+    },
+    {
+      "tag": "google",
+      "type": "selector",
+      "outbounds": [
+        "proxy",
+        "direct"
+      ],
+      "default": "proxy"
+    },
+    {
+      "tag": "apple",
+      "type": "selector",
+      "outbounds": [
+        "direct"
+      ],
+      "default": "direct"
+    },
+    {
+      "tag": "telegram",
+      "type": "selector",
+      "outbounds": [
+        "proxy"
+      ],
+      "default": "proxy"
+    },
+    {
+      "tag": "bilibili",
+      "type": "selector",
+      "outbounds": [
+        "direct"
+      ],
+      "default": "direct"
+    },
+    {
+      "tag": "netflix",
+      "type": "selector",
+      "outbounds": [
+        "proxy"
+      ],
+      "default": "proxy"
+    },
+    {
+      "tag": "bahamut",
+      "type": "selector",
+      "outbounds": [
+        "proxy"
+      ],
+      "default": "proxy"
+    },
+    {
+      "tag": "youtube",
+      "type": "selector",
+      "outbounds": [
+        "proxy"
+      ],
+      "default": "proxy"
+    },
+    {
+      "tag": "openai",
+      "type": "selector",
+      "outbounds": [
+        "proxy"
+      ],
+      "default": "proxy"
+    },
+    {
+      "tag": "cn",
+      "type": "selector",
+      "outbounds": [
+        "direct"
+      ],
+      "default": "direct"
+    },
+    {
+      "tag": "final",
+      "type": "selector",
+      "outbounds": [
+        "proxy"
+      ],
+      "default": "proxy"
+    },
+    {
+      "tag": "GLOBAL",
+      "type": "selector",
+      "outbounds": [
+        "direct"
+      ],
+      "default": "direct"
+    },
+    {
+      "tag": "direct",
+      "type": "direct"
+    },
+    {
+      "type": "hysteria2",
+      "tag": "o0-hysteria2",
+      "server": "[2603:c021:8004:3eee:f5c4:68fb:cd3:f47]",
+      "server_port": 443,
+      "up_mbps": 30,
+      "down_mbps": 300,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "obfs": {
+        "type": "salamander",
+        "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "insecure": true
+      }
+    },
+    {
+      "type": "hysteria2",
+      "tag": "o0-hysteria2-udp2raw",
+      "server": "127.0.0.1",
+      "server_port": 16660,
+      "up_mbps": 30,
+      "down_mbps": 300,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "obfs": {
+        "type": "salamander",
+        "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "insecure": true
+      }
+    },
+    {
+      "type": "hysteria2",
+      "tag": "o0-hysteria2-phantun",
+      "server": "127.0.0.1",
+      "server_port": 18810,
+      "up_mbps": 30,
+      "down_mbps": 300,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "obfs": {
+        "type": "salamander",
+        "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "insecure": true
+      }
+    },
+    {
+      "type": "tuic",
+      "tag": "o0-tuic",
+      "server": "[2603:c021:8004:3eee:f5c4:68fb:cd3:f47]",
+      "server_port": 59970,
+      "uuid": "cb9f9d1f-0f15-4d38-817d-ac2da2613749",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "zero_rtt_handshake": false,
+      "tls": {
+        "enabled": true,
+        "server_name": "tui0.chewable.eu.org",
+        "alpn": [
+          "h3"
+        ]
+      }
+    },
+    {
+      "type": "tuic",
+      "tag": "o0-tuic-udp2raw",
+      "server": "127.0.0.1",
+      "server_port": 17770,
+      "uuid": "cb9f9d1f-0f15-4d38-817d-ac2da2613749",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "zero_rtt_handshake": false,
+      "tls": {
+        "enabled": true,
+        "server_name": "tui0.chewable.eu.org",
+        "alpn": [
+          "h3"
+        ]
+      }
+    },
+    {
+      "type": "tuic",
+      "tag": "o0-tuic-phantun",
+      "server": "127.0.0.1",
+      "server_port": 18820,
+      "uuid": "cb9f9d1f-0f15-4d38-817d-ac2da2613749",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "zero_rtt_handshake": false,
+      "tls": {
+        "enabled": true,
+        "server_name": "tui0.chewable.eu.org",
+        "alpn": [
+          "h3"
+        ]
+      }
+    },
+    {
+      "type": "trojan",
+      "tag": "o0-trojan",
+      "server": "[2603:c021:8004:3eee:f5c4:68fb:cd3:f47]",
+      "server_port": 443,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "tls": {
+        "enabled": true,
+        "server_name": "tro0.chewable.eu.org",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "hysteria2",
+      "tag": "o1-hysteria2",
+      "server": "[2603:c021:8004:3eee:49cf:c3ff:28d4:7d1f]",
+      "server_port": 443,
+      "up_mbps": 30,
+      "down_mbps": 300,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "obfs": {
+        "type": "salamander",
+        "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "insecure": true
+      }
+    },
+    {
+      "type": "hysteria2",
+      "tag": "o1-hysteria2-udp2raw",
+      "server": "127.0.0.1",
+      "server_port": 16661,
+      "up_mbps": 30,
+      "down_mbps": 300,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "obfs": {
+        "type": "salamander",
+        "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "insecure": true
+      }
+    },
+    {
+      "type": "hysteria2",
+      "tag": "o1-hysteria2-phantun",
+      "server": "127.0.0.1",
+      "server_port": 18811,
+      "up_mbps": 30,
+      "down_mbps": 300,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "obfs": {
+        "type": "salamander",
+        "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "insecure": true
+      }
+    },
+    {
+      "type": "tuic",
+      "tag": "o1-tuic",
+      "server": "[2603:c021:8004:3eee:49cf:c3ff:28d4:7d1f]",
+      "server_port": 59970,
+      "uuid": "cb9f9d1f-0f15-4d38-817d-ac2da2613749",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "zero_rtt_handshake": false,
+      "tls": {
+        "enabled": true,
+        "server_name": "tui1.chewable.eu.org",
+        "alpn": [
+          "h3"
+        ]
+      }
+    },
+    {
+      "type": "tuic",
+      "tag": "o1-tuic-udp2raw",
+      "server": "127.0.0.1",
+      "server_port": 17771,
+      "uuid": "cb9f9d1f-0f15-4d38-817d-ac2da2613749",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "zero_rtt_handshake": false,
+      "tls": {
+        "enabled": true,
+        "server_name": "tui1.chewable.eu.org",
+        "alpn": [
+          "h3"
+        ]
+      }
+    },
+    {
+      "type": "tuic",
+      "tag": "o1-tuic-phantun",
+      "server": "127.0.0.1",
+      "server_port": 18821,
+      "uuid": "cb9f9d1f-0f15-4d38-817d-ac2da2613749",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "zero_rtt_handshake": false,
+      "tls": {
+        "enabled": true,
+        "server_name": "tui1.chewable.eu.org",
+        "alpn": [
+          "h3"
+        ]
+      }
+    },
+    {
+      "type": "trojan",
+      "tag": "o1-trojan",
+      "server": "[2603:c021:8004:3eee:49cf:c3ff:28d4:7d1f]",
+      "server_port": 443,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "tls": {
+        "enabled": true,
+        "server_name": "tro1.chewable.eu.org",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "hysteria2",
+      "tag": "o2-hysteria2",
+      "server": "[2603:c021:8004:3eee:e4ce:6f5a:5ecd:6201]",
+      "server_port": 443,
+      "up_mbps": 30,
+      "down_mbps": 300,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "obfs": {
+        "type": "salamander",
+        "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "insecure": true
+      }
+    },
+    {
+      "type": "hysteria2",
+      "tag": "o2-hysteria2-udp2raw",
+      "server": "127.0.0.1",
+      "server_port": 16662,
+      "up_mbps": 30,
+      "down_mbps": 300,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "obfs": {
+        "type": "salamander",
+        "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "insecure": true
+      }
+    },
+    {
+      "type": "hysteria2",
+      "tag": "o2-hysteria2-phantun",
+      "server": "127.0.0.1",
+      "server_port": 18812,
+      "up_mbps": 30,
+      "down_mbps": 300,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "obfs": {
+        "type": "salamander",
+        "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "insecure": true
+      }
+    },
+    {
+      "type": "tuic",
+      "tag": "o2-tuic",
+      "server": "[2603:c021:8004:3eee:e4ce:6f5a:5ecd:6201]",
+      "server_port": 59970,
+      "uuid": "cb9f9d1f-0f15-4d38-817d-ac2da2613749",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "zero_rtt_handshake": false,
+      "tls": {
+        "enabled": true,
+        "server_name": "tui2.chewable.eu.org",
+        "alpn": [
+          "h3"
+        ]
+      }
+    },
+    {
+      "type": "tuic",
+      "tag": "o2-tuic-udp2raw",
+      "server": "127.0.0.1",
+      "server_port": 17772,
+      "uuid": "cb9f9d1f-0f15-4d38-817d-ac2da2613749",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "zero_rtt_handshake": false,
+      "tls": {
+        "enabled": true,
+        "server_name": "tui2.chewable.eu.org",
+        "alpn": [
+          "h3"
+        ]
+      }
+    },
+    {
+      "type": "tuic",
+      "tag": "o2-tuic-phantun",
+      "server": "127.0.0.1",
+      "server_port": 18822,
+      "uuid": "cb9f9d1f-0f15-4d38-817d-ac2da2613749",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "zero_rtt_handshake": false,
+      "tls": {
+        "enabled": true,
+        "server_name": "tui2.chewable.eu.org",
+        "alpn": [
+          "h3"
+        ]
+      }
+    },
+    {
+      "type": "trojan",
+      "tag": "o2-trojan",
+      "server": "[2603:c021:8004:3eee:e4ce:6f5a:5ecd:6201]",
+      "server_port": 443,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "tls": {
+        "enabled": true,
+        "server_name": "tro2.chewable.eu.org",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "hysteria2",
+      "tag": "o3-hysteria2",
+      "server": "[2603:c021:8004:3eee:cbb6:c01b:9b81:2ec9]",
+      "server_port": 443,
+      "up_mbps": 30,
+      "down_mbps": 300,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "obfs": {
+        "type": "salamander",
+        "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "insecure": true
+      }
+    },
+    {
+      "type": "hysteria2",
+      "tag": "o3-hysteria2-udp2raw",
+      "server": "127.0.0.1",
+      "server_port": 16663,
+      "up_mbps": 30,
+      "down_mbps": 300,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "obfs": {
+        "type": "salamander",
+        "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "insecure": true
+      }
+    },
+    {
+      "type": "hysteria2",
+      "tag": "o3-hysteria2-phantun",
+      "server": "127.0.0.1",
+      "server_port": 18813,
+      "up_mbps": 30,
+      "down_mbps": 300,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "obfs": {
+        "type": "salamander",
+        "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880"
+      },
+      "tls": {
+        "enabled": true,
+        "alpn": [
+          "h3"
+        ],
+        "insecure": true
+      }
+    },
+    {
+      "type": "tuic",
+      "tag": "o3-tuic",
+      "server": "[2603:c021:8004:3eee:cbb6:c01b:9b81:2ec9]",
+      "server_port": 59970,
+      "uuid": "cb9f9d1f-0f15-4d38-817d-ac2da2613749",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "zero_rtt_handshake": false,
+      "tls": {
+        "enabled": true,
+        "server_name": "tui3.chewable.eu.org",
+        "alpn": [
+          "h3"
+        ]
+      }
+    },
+    {
+      "type": "tuic",
+      "tag": "o3-tuic-udp2raw",
+      "server": "127.0.0.1",
+      "server_port": 17773,
+      "uuid": "cb9f9d1f-0f15-4d38-817d-ac2da2613749",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "zero_rtt_handshake": false,
+      "tls": {
+        "enabled": true,
+        "server_name": "tui3.chewable.eu.org",
+        "alpn": [
+          "h3"
+        ]
+      }
+    },
+    {
+      "type": "tuic",
+      "tag": "o3-tuic-phantun",
+      "server": "127.0.0.1",
+      "server_port": 18823,
+      "uuid": "cb9f9d1f-0f15-4d38-817d-ac2da2613749",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "zero_rtt_handshake": false,
+      "tls": {
+        "enabled": true,
+        "server_name": "tui3.chewable.eu.org",
+        "alpn": [
+          "h3"
+        ]
+      }
+    },
+    {
+      "type": "trojan",
+      "tag": "o3-trojan",
+      "server": "[2603:c021:8004:3eee:cbb6:c01b:9b81:2ec9]",
+      "server_port": 443,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "tls": {
+        "enabled": true,
+        "server_name": "tro3.chewable.eu.org",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "shadowsocks",
+      "tag": "o0-shadowtls-m-media-amazon-com",
+      "detour": "o0-shadowtls-next-m-media-amazon-com",
+      "method": "aes-128-gcm",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "shadowtls",
+      "tag": "o0-shadowtls-next-m-media-amazon-com",
+      "server": "[2603:c021:8004:3eee:f5c4:68fb:cd3:f47]",
+      "server_port": 443,
+      "version": 3,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "tls": {
+        "enabled": true,
+        "server_name": "m.media-amazon.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "type": "shadowsocks",
+      "tag": "o0-shadowtls-addons-mozilla-org",
+      "detour": "o0-shadowtls-next-addons-mozilla-org",
+      "method": "aes-128-gcm",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "shadowtls",
+      "tag": "o0-shadowtls-next-addons-mozilla-org",
+      "server": "[2603:c021:8004:3eee:f5c4:68fb:cd3:f47]",
+      "server_port": 443,
+      "version": 3,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "tls": {
+        "enabled": true,
+        "server_name": "addons.mozilla.org",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "type": "shadowsocks",
+      "tag": "o1-shadowtls-m-media-amazon-com",
+      "detour": "o1-shadowtls-next-m-media-amazon-com",
+      "method": "aes-128-gcm",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "shadowtls",
+      "tag": "o1-shadowtls-next-m-media-amazon-com",
+      "server": "[2603:c021:8004:3eee:49cf:c3ff:28d4:7d1f]",
+      "server_port": 443,
+      "version": 3,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "tls": {
+        "enabled": true,
+        "server_name": "m.media-amazon.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "type": "shadowsocks",
+      "tag": "o1-shadowtls-addons-mozilla-org",
+      "detour": "o1-shadowtls-next-addons-mozilla-org",
+      "method": "aes-128-gcm",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "shadowtls",
+      "tag": "o1-shadowtls-next-addons-mozilla-org",
+      "server": "[2603:c021:8004:3eee:49cf:c3ff:28d4:7d1f]",
+      "server_port": 443,
+      "version": 3,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "tls": {
+        "enabled": true,
+        "server_name": "addons.mozilla.org",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "type": "shadowsocks",
+      "tag": "o2-shadowtls-m-media-amazon-com",
+      "detour": "o2-shadowtls-next-m-media-amazon-com",
+      "method": "aes-128-gcm",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "shadowtls",
+      "tag": "o2-shadowtls-next-m-media-amazon-com",
+      "server": "[2603:c021:8004:3eee:e4ce:6f5a:5ecd:6201]",
+      "server_port": 443,
+      "version": 3,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "tls": {
+        "enabled": true,
+        "server_name": "m.media-amazon.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "type": "shadowsocks",
+      "tag": "o2-shadowtls-addons-mozilla-org",
+      "detour": "o2-shadowtls-next-addons-mozilla-org",
+      "method": "aes-128-gcm",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "shadowtls",
+      "tag": "o2-shadowtls-next-addons-mozilla-org",
+      "server": "[2603:c021:8004:3eee:e4ce:6f5a:5ecd:6201]",
+      "server_port": 443,
+      "version": 3,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "tls": {
+        "enabled": true,
+        "server_name": "addons.mozilla.org",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "type": "shadowsocks",
+      "tag": "o3-shadowtls-m-media-amazon-com",
+      "detour": "o3-shadowtls-next-m-media-amazon-com",
+      "method": "aes-128-gcm",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "shadowtls",
+      "tag": "o3-shadowtls-next-m-media-amazon-com",
+      "server": "[2603:c021:8004:3eee:cbb6:c01b:9b81:2ec9]",
+      "server_port": 443,
+      "version": 3,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "tls": {
+        "enabled": true,
+        "server_name": "m.media-amazon.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "type": "shadowsocks",
+      "tag": "o3-shadowtls-addons-mozilla-org",
+      "detour": "o3-shadowtls-next-addons-mozilla-org",
+      "method": "aes-128-gcm",
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "shadowtls",
+      "tag": "o3-shadowtls-next-addons-mozilla-org",
+      "server": "[2603:c021:8004:3eee:cbb6:c01b:9b81:2ec9]",
+      "server_port": 443,
+      "version": 3,
+      "password": "2b17d7d1dfd9b873b0c53f9c50bb994b2880",
+      "tls": {
+        "enabled": true,
+        "server_name": "addons.mozilla.org",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "o0-vless-in-a1-awsstatic-com",
+      "uuid": "47955598-d8c8-456e-855e-9f08fb94ee93",
+      "flow": "",
+      "packet_encoding": "xudp",
+      "server": "[2603:c021:8004:3eee:f5c4:68fb:cd3:f47]",
+      "server_port": 443,
+      "tls": {
+        "enabled": true,
+        "server_name": "a1.awsstatic.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "2XPw2DRujqLREzamI8MiLEZQfpJYBdW4JKfmS5varGs",
+          "short_id": "40f5ddb50fc94266"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "o0-vless-in-weather-data-apple-com",
+      "uuid": "47955598-d8c8-456e-855e-9f08fb94ee93",
+      "flow": "",
+      "packet_encoding": "xudp",
+      "server": "[2603:c021:8004:3eee:f5c4:68fb:cd3:f47]",
+      "server_port": 443,
+      "tls": {
+        "enabled": true,
+        "server_name": "weather-data.apple.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "2XPw2DRujqLREzamI8MiLEZQfpJYBdW4JKfmS5varGs",
+          "short_id": "40f5ddb50fc94266"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "o1-vless-in-a1-awsstatic-com",
+      "uuid": "47955598-d8c8-456e-855e-9f08fb94ee93",
+      "flow": "",
+      "packet_encoding": "xudp",
+      "server": "[2603:c021:8004:3eee:49cf:c3ff:28d4:7d1f]",
+      "server_port": 443,
+      "tls": {
+        "enabled": true,
+        "server_name": "a1.awsstatic.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "2XPw2DRujqLREzamI8MiLEZQfpJYBdW4JKfmS5varGs",
+          "short_id": "40f5ddb50fc94266"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "o1-vless-in-weather-data-apple-com",
+      "uuid": "47955598-d8c8-456e-855e-9f08fb94ee93",
+      "flow": "",
+      "packet_encoding": "xudp",
+      "server": "[2603:c021:8004:3eee:49cf:c3ff:28d4:7d1f]",
+      "server_port": 443,
+      "tls": {
+        "enabled": true,
+        "server_name": "weather-data.apple.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "2XPw2DRujqLREzamI8MiLEZQfpJYBdW4JKfmS5varGs",
+          "short_id": "40f5ddb50fc94266"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "o2-vless-in-a1-awsstatic-com",
+      "uuid": "47955598-d8c8-456e-855e-9f08fb94ee93",
+      "flow": "",
+      "packet_encoding": "xudp",
+      "server": "[2603:c021:8004:3eee:e4ce:6f5a:5ecd:6201]",
+      "server_port": 443,
+      "tls": {
+        "enabled": true,
+        "server_name": "a1.awsstatic.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "2XPw2DRujqLREzamI8MiLEZQfpJYBdW4JKfmS5varGs",
+          "short_id": "40f5ddb50fc94266"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "o2-vless-in-weather-data-apple-com",
+      "uuid": "47955598-d8c8-456e-855e-9f08fb94ee93",
+      "flow": "",
+      "packet_encoding": "xudp",
+      "server": "[2603:c021:8004:3eee:e4ce:6f5a:5ecd:6201]",
+      "server_port": 443,
+      "tls": {
+        "enabled": true,
+        "server_name": "weather-data.apple.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "2XPw2DRujqLREzamI8MiLEZQfpJYBdW4JKfmS5varGs",
+          "short_id": "40f5ddb50fc94266"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "o3-vless-in-a1-awsstatic-com",
+      "uuid": "47955598-d8c8-456e-855e-9f08fb94ee93",
+      "flow": "",
+      "packet_encoding": "xudp",
+      "server": "[2603:c021:8004:3eee:cbb6:c01b:9b81:2ec9]",
+      "server_port": 443,
+      "tls": {
+        "enabled": true,
+        "server_name": "a1.awsstatic.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "2XPw2DRujqLREzamI8MiLEZQfpJYBdW4JKfmS5varGs",
+          "short_id": "40f5ddb50fc94266"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "o3-vless-in-weather-data-apple-com",
+      "uuid": "47955598-d8c8-456e-855e-9f08fb94ee93",
+      "flow": "",
+      "packet_encoding": "xudp",
+      "server": "[2603:c021:8004:3eee:cbb6:c01b:9b81:2ec9]",
+      "server_port": 443,
+      "tls": {
+        "enabled": true,
+        "server_name": "weather-data.apple.com",
+        "utls": {
+          "enabled": true,
+          "fingerprint": "chrome"
+        },
+        "reality": {
+          "enabled": true,
+          "public_key": "2XPw2DRujqLREzamI8MiLEZQfpJYBdW4JKfmS5varGs",
+          "short_id": "40f5ddb50fc94266"
+        }
+      },
+      "multiplex": {
+        "enabled": true
+      }
+    }
+  ],
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "interface_name": "tun1",
+      "inet4_address": "172.18.0.1/30",
+      "auto_route": true,
+      "strict_route": true,
+      "sniff": true
+    }
+  ],
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_fakeip": true
+    }
+  },
+  "log": {
+    "disabled": false,
+    "level": "info",
+    "timestamp": true
+  },
+  "endpoints": [
+    {
+      "type": "wireguard",
+      "tag": "o0-wg-original",
+      "address": [
+        "10.8.0.2/24",
+        "fdcc:ad94:bacf:61a4::cafe:2/112"
+      ],
+      "mtu": 1280,
+      "private_key": "IGlhxDpKiDWuIYJwuQeCwbgf9gSEnX0ww4KBtl9lv2A=",
+      "peers": [
+        {
+          "address": "[2603:c021:8004:3eee:f5c4:68fb:cd3:f47]",
+          "port": 59975,
+          "public_key": "8czRcql4cKutIi14WZWuk9IBwjr5pk9aCg+34Fqofzw=",
+          "pre_shared_key": "ngnmFErx21W26F+WZBRdrtCACZaB11F2Iieq8K60JLo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 0,
+          "reserved": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "type": "wireguard",
+      "tag": "o1-wg-original",
+      "address": [
+        "10.8.0.2/24",
+        "fdcc:ad94:bacf:61a4::cafe:2/112"
+      ],
+      "mtu": 1280,
+      "private_key": "IGlhxDpKiDWuIYJwuQeCwbgf9gSEnX0ww4KBtl9lv2A=",
+      "peers": [
+        {
+          "address": "[2603:c021:8004:3eee:49cf:c3ff:28d4:7d1f]",
+          "port": 59975,
+          "public_key": "8czRcql4cKutIi14WZWuk9IBwjr5pk9aCg+34Fqofzw=",
+          "pre_shared_key": "ngnmFErx21W26F+WZBRdrtCACZaB11F2Iieq8K60JLo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 0,
+          "reserved": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "type": "wireguard",
+      "tag": "o2-wg-original",
+      "address": [
+        "10.8.0.2/24",
+        "fdcc:ad94:bacf:61a4::cafe:2/112"
+      ],
+      "mtu": 1280,
+      "private_key": "IGlhxDpKiDWuIYJwuQeCwbgf9gSEnX0ww4KBtl9lv2A=",
+      "peers": [
+        {
+          "address": "[2603:c021:8004:3eee:e4ce:6f5a:5ecd:6201]",
+          "port": 59975,
+          "public_key": "8czRcql4cKutIi14WZWuk9IBwjr5pk9aCg+34Fqofzw=",
+          "pre_shared_key": "ngnmFErx21W26F+WZBRdrtCACZaB11F2Iieq8K60JLo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 0,
+          "reserved": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "type": "wireguard",
+      "tag": "o3-wg-original",
+      "address": [
+        "10.8.0.2/24",
+        "fdcc:ad94:bacf:61a4::cafe:2/112"
+      ],
+      "mtu": 1280,
+      "private_key": "IGlhxDpKiDWuIYJwuQeCwbgf9gSEnX0ww4KBtl9lv2A=",
+      "peers": [
+        {
+          "address": "[2603:c021:8004:3eee:cbb6:c01b:9b81:2ec9]",
+          "port": 59975,
+          "public_key": "8czRcql4cKutIi14WZWuk9IBwjr5pk9aCg+34Fqofzw=",
+          "pre_shared_key": "ngnmFErx21W26F+WZBRdrtCACZaB11F2Iieq8K60JLo=",
+          "allowed_ips": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "persistent_keepalive_interval": 0,
+          "reserved": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}
